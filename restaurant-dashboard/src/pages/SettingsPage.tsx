@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   Settings, Save, CheckCircle2, Power, Store, Phone, MapPin,
-  DollarSign, Layout, Upload, Eye, Clock, Sparkles, Image as ImageIcon,
-  QrCode, Copy, Check, Smartphone
+  DollarSign, Layout, Upload, Eye, Clock, Sparkles, Image as ImageIcon
 } from 'lucide-react';
 import { RestaurantSettings } from '../types';
 import { api } from '../services/api';
@@ -14,12 +13,10 @@ interface SettingsPageProps {
 
 export const SettingsPage: React.FC<SettingsPageProps> = ({ settings, onRefresh }) => {
   const [formData, setFormData] = useState<Partial<RestaurantSettings>>({});
-  const [activeTab, setActiveTab] = useState<'header' | 'general' | 'upi'>('header');
+  const [activeTab, setActiveTab] = useState<'header' | 'general'>('header');
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [isUploadingLogo, setIsUploadingLogo] = useState(false);
-  const [isUploadingQr, setIsUploadingQr] = useState(false);
-  const [copiedUpi, setCopiedUpi] = useState(false);
 
   useEffect(() => {
     if (settings) {
@@ -42,21 +39,6 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ settings, onRefresh 
       alert(err.message || 'Failed to upload logo');
     } finally {
       setIsUploadingLogo(false);
-      e.target.value = '';
-    }
-  };
-
-  const handleQrUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setIsUploadingQr(true);
-    try {
-      const res = await api.uploadImage(file);
-      handleChange('upi_qr_image_url', res.url);
-    } catch (err: any) {
-      alert(err.message || 'Failed to upload QR code image');
-    } finally {
-      setIsUploadingQr(false);
       e.target.value = '';
     }
   };
@@ -123,18 +105,6 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ settings, onRefresh 
           >
             <Settings className="w-4 h-4" />
             General & Ops
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('upi')}
-            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition ${
-              activeTab === 'upi'
-                ? 'bg-white text-brand-600 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <QrCode className="w-4 h-4" />
-            UPI Gateway & QR
           </button>
         </div>
       </div>
@@ -525,182 +495,6 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ settings, onRefresh 
                     className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold"
                   />
                 </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ===================== TAB 3: REAL UPI GATEWAY & QR ===================== */}
-        {activeTab === 'upi' && (
-          <div className="space-y-6">
-            {/* Interactive Live UPI Payment Preview */}
-            <div className="bg-slate-900 text-white rounded-3xl p-6 shadow-xl space-y-4 border border-slate-800">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-black uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-                  <Eye className="w-4 h-4" />
-                  Live Customer UPI Checkout Preview
-                </span>
-                <span className="text-[10px] text-slate-400 font-medium">
-                  This is the exact payment screen customers see when selecting "Pay using UPI"
-                </span>
-              </div>
-
-              {/* Mock Customer UPI Modal Box */}
-              <div className="bg-white text-slate-900 rounded-3xl p-6 max-w-md mx-auto shadow-2xl border border-slate-200 text-center space-y-4">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-50 border border-amber-300 rounded-full text-[11px] font-bold text-amber-900">
-                  <QrCode className="w-3.5 h-3.5 text-orange-600" />
-                  Scan QR with GPay / PhonePe / Paytm / BHIM
-                </div>
-
-                <div className="p-3 bg-white rounded-2xl shadow-md border border-gray-200 inline-block">
-                  <img
-                    src={
-                      formData.upi_qr_image_url
-                        ? (formData.upi_qr_image_url.startsWith('http')
-                            ? formData.upi_qr_image_url
-                            : `http://localhost:8000${formData.upi_qr_image_url}`)
-                        : `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=8&data=${encodeURIComponent(
-                            `upi://pay?pa=${formData.upi_id || 'basaveshwaradabha@okaxis'}&pn=${encodeURIComponent(formData.upi_payee_name || 'Basaveshwara Dabha')}&am=250.00&tn=Order%20Demo&cu=INR`
-                          )}`
-                    }
-                    alt="UPI QR Code Preview"
-                    className="w-44 h-44 object-contain rounded-lg mx-auto"
-                  />
-                  <p className="text-[10px] text-slate-400 mt-1 font-semibold">Live Interactive QR (Sample ₹250.00)</p>
-                </div>
-
-                <div className="bg-slate-50 p-3 rounded-2xl border border-slate-200 text-left">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <span className="text-[10px] text-slate-400 font-bold uppercase block">Merchant UPI ID (VPA)</span>
-                      <span className="font-mono text-xs font-black text-slate-800">{formData.upi_id || 'basaveshwaradabha@okaxis'}</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        navigator.clipboard.writeText(formData.upi_id || 'basaveshwaradabha@okaxis');
-                        setCopiedUpi(true);
-                        setTimeout(() => setCopiedUpi(false), 2000);
-                      }}
-                      className="px-2.5 py-1 bg-white border border-slate-200 rounded-lg text-[11px] font-bold text-slate-700 hover:bg-slate-100"
-                    >
-                      {copiedUpi ? 'Copied!' : 'Copy'}
-                    </button>
-                  </div>
-                  <div className="mt-1 text-[11px] text-slate-500 font-semibold">
-                    Payee: <strong className="text-slate-800">{formData.upi_payee_name || 'Basaveshwara Dabha'}</strong>
-                  </div>
-                </div>
-
-                <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-200 text-[11px] font-bold text-emerald-800 flex items-center justify-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                  Payments automatically mark order as ACCEPTED in Kitchen!
-                </div>
-              </div>
-            </div>
-
-            {/* UPI Settings Form Controls */}
-            <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="font-extrabold text-base text-slate-900">UPI Payment Gateway Configuration</h3>
-                  <p className="text-slate-500 text-[11px]">Configure your restaurant's bank UPI ID or upload your physical merchant counter QR code</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleChange('is_upi_enabled', formData.is_upi_enabled === false ? true : false)}
-                  className={`px-4 py-2 rounded-xl font-bold text-xs transition ${
-                    formData.is_upi_enabled !== false
-                      ? 'bg-green-600 text-white shadow-md shadow-green-600/30'
-                      : 'bg-red-600 text-white'
-                  }`}
-                >
-                  {formData.is_upi_enabled !== false ? 'UPI PAYMENTS ACTIVE' : 'UPI DISABLED'}
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">
-                    Restaurant Bank UPI VPA ID *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. basaveshwaradabha@okaxis or 9876543210@paytm"
-                    value={formData.upi_id || ''}
-                    onChange={(e) => handleChange('upi_id', e.target.value)}
-                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono font-bold text-slate-900 text-sm focus:outline-none focus:border-brand-500"
-                  />
-                  <span className="text-[10px] text-slate-400 mt-1 block">
-                    All customer payments will be deposited directly to this UPI ID.
-                  </span>
-                </div>
-
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">
-                    Payee Name / Merchant Business Name *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Basaveshwara Dabha"
-                    value={formData.upi_payee_name || ''}
-                    onChange={(e) => handleChange('upi_payee_name', e.target.value)}
-                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900 text-sm focus:outline-none focus:border-brand-500"
-                  />
-                  <span className="text-[10px] text-slate-400 mt-1 block">
-                    The name displayed on customer UPI apps (Google Pay, PhonePe, Paytm).
-                  </span>
-                </div>
-              </div>
-
-              {/* Upload Physical Counter QR Code */}
-              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                  <div>
-                    <h4 className="font-bold text-sm text-slate-900">Custom Counter Merchant QR Stand (Optional)</h4>
-                    <p className="text-[11px] text-slate-500">
-                      Upload your official PhonePe/GooglePay/Paytm table stand QR image if preferred.
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <label className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl cursor-pointer text-xs transition">
-                      <Upload className="w-3.5 h-3.5" />
-                      <span>{isUploadingQr ? 'Uploading...' : 'Upload QR Image'}</span>
-                      <input type="file" accept="image/*" onChange={handleQrUpload} className="hidden" />
-                    </label>
-                    {formData.upi_qr_image_url && (
-                      <button
-                        type="button"
-                        onClick={() => handleChange('upi_qr_image_url', null)}
-                        className="px-3 py-2 bg-white text-red-600 border border-red-200 hover:bg-red-50 font-bold rounded-xl text-xs transition"
-                      >
-                        Remove Custom QR
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {formData.upi_qr_image_url && (
-                  <div className="flex items-center gap-3 pt-2">
-                    <img
-                      src={
-                        formData.upi_qr_image_url.startsWith('http')
-                          ? formData.upi_qr_image_url
-                          : `http://localhost:8000${formData.upi_qr_image_url}`
-                      }
-                      alt="Uploaded QR"
-                      className="w-16 h-16 object-contain rounded-lg border border-slate-200 bg-white"
-                    />
-                    <div className="text-[11px] text-slate-600">
-                      <p className="font-bold text-emerald-700 flex items-center gap-1">
-                        <Check className="w-3.5 h-3.5" /> Custom Merchant QR Active
-                      </p>
-                      <p className="text-slate-400 truncate max-w-sm">{formData.upi_qr_image_url}</p>
-                    </div>
-                  </div>
-                )}
               </div>
             </div>
           </div>

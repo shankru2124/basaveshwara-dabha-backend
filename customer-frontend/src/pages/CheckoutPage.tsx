@@ -5,18 +5,12 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
-import { PaymentMethod, FulfillmentType } from '../types';
+import { PaymentMethod } from '../types';
 import { api } from '../services/api';
 
 interface CheckoutPageProps {
   onOrderSuccess: (orderId: string) => void;
   onBack: () => void;
-}
-
-declare global {
-  interface Window {
-    Razorpay: any;
-  }
 }
 
 export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOrderSuccess, onBack }) => {
@@ -33,7 +27,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOrderSuccess, onBa
   const [city, setCity] = useState('Bengaluru');
   const [pincode, setPincode] = useState('560001');
   const [orderInstructions, setOrderInstructions] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('RAZORPAY_UPI');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('COD');
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -126,91 +120,11 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOrderSuccess, onBa
         items: items.map((i) => ({ item_id: i.id, quantity: i.quantity }))
       };
 
-      // 1. Create order on backend
+      // 1. Create order on backend (Pay at Table / Counter / Cash on Delivery)
       const res = await api.createOrder(orderPayload);
       const createdOrder = res.order;
       const orderId = createdOrder.order_id;
 
-      // 2. Automated Real Online Bank Payment (UPI, GPay, PhonePe, Paytm, QR, Cards)
-      if (
-        paymentMethod === 'RAZORPAY_UPI' ||
-        paymentMethod === 'RAZORPAY_CARD' ||
-        paymentMethod === 'RAZORPAY_NETBANKING'
-      ) {
-        const razorpayOrderId = res.razorpay_order_id;
-        const keyId = res.key_id;
-
-        // Ensure Razorpay SDK script is available dynamically
-        if (typeof window.Razorpay === 'undefined') {
-          try {
-            await new Promise((resolve, reject) => {
-              const script = document.createElement('script');
-              script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-              script.async = true;
-              script.onload = resolve;
-              script.onerror = () => reject(new Error('Failed to load Razorpay payment gateway'));
-              document.head.appendChild(script);
-            });
-          } catch (scriptErr: any) {
-            setErrorMessage('Payment gateway is currently unreachable. Please check internet connection or select Cash on Delivery.');
-            setIsSubmitting(false);
-            return;
-          }
-        }
-
-        if (typeof window.Razorpay !== 'undefined') {
-          const options = {
-            key: keyId,
-            amount: Math.round(createdOrder.total_amount * 100),
-            currency: 'INR',
-            name: 'Basaveshwara Dabha',
-            description: `Order #${orderId}`,
-            image: '/logo.jpg',
-            order_id: razorpayOrderId,
-            prefill: {
-              name: customerName,
-              email: customerEmail || 'customer@basaveshwara.com',
-              contact: customerPhone
-            },
-            theme: {
-              color: '#ea580c'
-            },
-            handler: async (response: any) => {
-              setIsSubmitting(true);
-              try {
-                // Cryptographically verify bank HMAC SHA256 token on backend
-                await api.verifyPayment({
-                  order_id: orderId,
-                  razorpay_order_id: response.razorpay_order_id,
-                  razorpay_payment_id: response.razorpay_payment_id,
-                  razorpay_signature: response.razorpay_signature
-                });
-                clearCart();
-                onOrderSuccess(orderId);
-              } catch (verifyErr: any) {
-                setErrorMessage(verifyErr.message || 'Bank payment verification failed. Amount was not debited.');
-                setIsSubmitting(false);
-              }
-            },
-            modal: {
-              ondismiss: () => {
-                setIsSubmitting(false);
-                setErrorMessage('Payment cancelled or closed. Your order was NOT placed. Please pay online or select Cash on Delivery to complete order.');
-              }
-            }
-          };
-
-          const rzp = new window.Razorpay(options);
-          rzp.open();
-          return;
-        } else {
-          setErrorMessage('Payment gateway could not be loaded. Please select Cash on Delivery.');
-          setIsSubmitting(false);
-          return;
-        }
-      }
-
-      // 3. Cash on Delivery (COD) Order
       clearCart();
       onOrderSuccess(orderId);
     } catch (err: any) {
@@ -477,52 +391,12 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOrderSuccess, onBa
 
           {/* Payment Method */}
           <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm space-y-4">
-            <h3 className="font-extrabold text-base text-gray-900">4. Payment Method</h3>
+            <h3 className="font-extrabold text-base text-gray-900">
+              {fulfillmentType === 'DELIVERY' ? '4. Payment Method' : '3. Payment Method'}
+            </h3>
             <div className="space-y-2.5">
-              {/* 1. Automated Gateway UPI (Swiggy / Zomato style auto-redirect) */}
               <label
-                className={`flex items-center justify-between p-4 rounded-2xl border cursor-pointer transition ${
-                  paymentMethod === 'RAZORPAY_UPI'
-                    ? 'border-brand-500 bg-brand-50/40 text-brand-900 shadow-sm ring-1 ring-brand-400'
-                    : 'border-gray-200 hover:border-gray-300'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <input
-                    type="radio"
-                    name="payment_method"
-                    value="RAZORPAY_UPI"
-                    checked={paymentMethod === 'RAZORPAY_UPI'}
-                    onChange={() => setPaymentMethod('RAZORPAY_UPI')}
-                    className="text-brand-600 focus:ring-brand-500"
-                  />
-                  <div>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h4 className="font-bold text-sm">UPI / Google Pay / PhonePe / Paytm / QR / Cards</h4>
-                      <span className="px-2 py-0.5 text-[10px] bg-emerald-100 text-emerald-800 font-extrabold rounded-full flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
-                        Auto-Redirecting
-                      </span>
-                    </div>
-                    <p className="text-xs text-gray-500 mt-0.5">
-                      Bank confirms payment automatically like Swiggy & Zomato • Instant redirect to tracking
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-1 shrink-0">
-                  <span className="text-[10px] font-black text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200">GPay</span>
-                  <span className="text-[10px] font-black text-purple-600 bg-purple-50 px-1.5 py-0.5 rounded border border-purple-200">PhonePe</span>
-                  <span className="text-[10px] font-black text-sky-600 bg-sky-50 px-1.5 py-0.5 rounded border border-sky-200">Paytm</span>
-                </div>
-              </label>
-
-              {/* 2. Cash on Delivery */}
-              <label
-                className={`flex items-center justify-between p-4 rounded-2xl border cursor-pointer transition ${
-                  paymentMethod === 'COD'
-                    ? 'border-brand-500 bg-brand-50/40 text-brand-900 shadow-sm'
-                    : 'border-gray-200 hover:border-gray-300'
-                }`}
+                className="flex items-center justify-between p-4 rounded-2xl border border-brand-500 bg-brand-50/40 text-brand-900 shadow-sm cursor-pointer transition"
               >
                 <div className="flex items-center gap-3">
                   <input
@@ -535,11 +409,17 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOrderSuccess, onBa
                   />
                   <div>
                     <h4 className="font-bold text-sm">
-                      {fulfillmentType === 'DINE_IN' ? 'Pay at Table / Counter Bill' : 'Cash on Delivery (COD)'}
+                      {fulfillmentType === 'DINE_IN'
+                        ? 'Pay at Table / Counter Bill'
+                        : fulfillmentType === 'PICKUP'
+                        ? 'Pay at Counter on Pickup'
+                        : 'Cash on Delivery (COD)'}
                     </h4>
                     <p className="text-xs text-gray-500 mt-0.5">
                       {fulfillmentType === 'DINE_IN'
                         ? 'Order goes straight to kitchen • Settle bill after meal'
+                        : fulfillmentType === 'PICKUP'
+                        ? 'Pay directly at the counter when collecting your order'
                         : 'Pay cash when food is delivered'}
                     </p>
                   </div>
