@@ -5,7 +5,7 @@ import { useOrders } from '../../context/OrderContext';
 import { useAuth } from '../../context/AuthContext';
 import { PaymentMethod } from '../../types';
 import { formatPrice } from '../../utils/formatters';
-import { X, ShieldCheck, MapPin, Phone, User, CreditCard, Banknote, Sparkles, CheckCircle2 } from 'lucide-react';
+import { X, ShieldCheck, MapPin, Phone, User, Banknote, Sparkles, CheckCircle2 } from 'lucide-react';
 import { triggerConfetti } from '../../utils/confetti';
 
 interface CheckoutModalProps {
@@ -277,40 +277,18 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, o
               {t.paymentMethod}
             </h3>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-2">
               <button
                 type="button"
                 onClick={() => setPaymentMethod('cod')}
-                className={`p-3 rounded-xl border flex items-center gap-2.5 text-xs font-bold text-left transition-all ${
-                  paymentMethod === 'cod'
-                    ? 'border-amber-600 bg-amber-50 text-amber-950 shadow-xs'
-                    : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50'
-                }`}
+                className="p-3 rounded-xl border border-amber-600 bg-amber-50 text-amber-950 shadow-xs flex items-center gap-2.5 text-xs font-bold text-left transition-all"
               >
-                <div className={`p-1.5 rounded-lg ${paymentMethod === 'cod' ? 'bg-amber-600 text-white' : 'bg-stone-100 text-stone-500'}`}>
+                <div className="p-1.5 rounded-lg bg-amber-600 text-white">
                   <Banknote className="w-4 h-4" />
                 </div>
                 <div>
                   <p>{t.cashOnDelivery}</p>
-                  <span className="text-[10px] text-stone-500 font-normal">Pay upon receiving food</span>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setPaymentMethod('razorpay')}
-                className={`p-3 rounded-xl border flex items-center gap-2.5 text-xs font-bold text-left transition-all ${
-                  paymentMethod === 'razorpay'
-                    ? 'border-amber-600 bg-amber-50 text-amber-950 shadow-xs'
-                    : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50'
-                }`}
-              >
-                <div className={`p-1.5 rounded-lg ${paymentMethod === 'razorpay' ? 'bg-amber-600 text-white' : 'bg-stone-100 text-stone-500'}`}>
-                  <CreditCard className="w-4 h-4" />
-                </div>
-                <div>
-                  <p>Razorpay Online</p>
-                  <span className="text-[10px] text-stone-500 font-normal">UPI, GPay, Cards, NetBanking</span>
+                  <span className="text-[10px] text-stone-500 font-normal">Pay at Table / Cash on Delivery</span>
                 </div>
               </button>
             </div>

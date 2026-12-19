@@ -237,7 +237,7 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({ orderId, o
               Order Has Been Cancelled
             </h4>
             <p>
-              This order was cancelled. {order.payment_status === 'REFUNDED' ? 'Online payment refund initiated to your account.' : ''}
+              This order was cancelled.
             </p>
           </div>
         )}
@@ -250,7 +250,6 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({ orderId, o
             </h4>
             <p>
               Reason: {order.rejection_reason || 'Kitchen closed or items ran out.'}
-              {order.payment_status === 'REFUNDED' ? ' Online refund has been initiated.' : ''}
             </p>
           </div>
         )}
@@ -291,9 +290,7 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({ orderId, o
                     </h4>
                     <p className="text-xs text-gray-500 mt-0.5">
                       {step.key === 'PLACED' && order.payment_status === 'COMPLETED'
-                        ? `Payment Confirmed (₹${order.total_amount}) • Sent to restaurant kitchen for acceptance`
-                        : step.key === 'PLACED' && order.payment_status === 'PENDING' && order.payment_method !== 'COD'
-                        ? 'Payment Pending • Please complete UPI payment to send order to kitchen'
+                        ? `Bill Confirmed (₹${order.total_amount}) • Sent to restaurant kitchen`
                         : step.desc}
                     </p>
                   </div>
