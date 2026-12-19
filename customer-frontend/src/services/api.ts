@@ -171,32 +171,6 @@ export const api = {
     return res.json();
   },
 
-  async verifyPayment(payload: { order_id: string; razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) {
-    const res = await fetch(`${BASE_URL}/orders/verify-payment`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.detail || 'Payment verification failed');
-    }
-    return res.json();
-  },
-
-  async confirmUpiPayment(payload: { order_id: string; utr_number?: string; upi_app?: string }) {
-    const res = await fetch(`${BASE_URL}/orders/confirm-upi`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.detail || 'UPI payment confirmation failed');
-    }
-    return res.json();
-  },
-
   async trackOrder(orderId: string) {
     const res = await fetch(`${BASE_URL}/orders/track/${orderId}`);
     if (!res.ok) throw new Error('Failed to track order');

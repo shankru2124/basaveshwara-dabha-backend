@@ -389,43 +389,26 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onOrderSuccess, onBa
             </div>
           )}
 
-          {/* Payment Method */}
-          <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm space-y-4">
-            <h3 className="font-extrabold text-base text-gray-900">
-              {fulfillmentType === 'DELIVERY' ? '4. Payment Method' : '3. Payment Method'}
-            </h3>
-            <div className="space-y-2.5">
-              <label
-                className="flex items-center justify-between p-4 rounded-2xl border border-brand-500 bg-brand-50/40 text-brand-900 shadow-sm cursor-pointer transition"
-              >
-                <div className="flex items-center gap-3">
-                  <input
-                    type="radio"
-                    name="payment_method"
-                    value="COD"
-                    checked={paymentMethod === 'COD'}
-                    onChange={() => setPaymentMethod('COD')}
-                    className="text-brand-600 focus:ring-brand-500"
-                  />
-                  <div>
-                    <h4 className="font-bold text-sm">
-                      {fulfillmentType === 'DINE_IN'
-                        ? 'Pay at Table / Counter Bill'
-                        : fulfillmentType === 'PICKUP'
-                        ? 'Pay at Counter on Pickup'
-                        : 'Cash on Delivery (COD)'}
-                    </h4>
-                    <p className="text-xs text-gray-500 mt-0.5">
-                      {fulfillmentType === 'DINE_IN'
-                        ? 'Order goes straight to kitchen • Settle bill after meal'
-                        : fulfillmentType === 'PICKUP'
-                        ? 'Pay directly at the counter when collecting your order'
-                        : 'Pay cash when food is delivered'}
-                    </p>
-                  </div>
-                </div>
-                <Banknote className="w-5 h-5 text-emerald-600 shrink-0" />
-              </label>
+          {/* Offline Settlement Note */}
+          <div className="bg-emerald-50/70 p-4 rounded-2xl border border-emerald-200/80 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <Banknote className="w-5 h-5 text-emerald-600 shrink-0" />
+              <div>
+                <h4 className="font-bold text-sm text-emerald-950">
+                  {fulfillmentType === 'DINE_IN'
+                    ? 'Pay at Table / Counter Bill'
+                    : fulfillmentType === 'PICKUP'
+                    ? 'Pay at Counter on Pickup'
+                    : 'Cash on Delivery (COD)'}
+                </h4>
+                <p className="text-xs text-emerald-800/80 mt-0.5">
+                  {fulfillmentType === 'DINE_IN'
+                    ? 'Order goes straight to kitchen • Settle bill after meal'
+                    : fulfillmentType === 'PICKUP'
+                    ? 'Pay directly at the counter when collecting your order'
+                    : 'Pay cash when food is delivered'}
+                </p>
+              </div>
             </div>
           </div>
         </div>

@@ -371,16 +371,18 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({ orderId, o
           <div className="p-3 bg-gray-50 rounded-2xl border border-gray-200 mt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-bold text-gray-700">Payment:</span>
-                <span className="font-semibold text-gray-600">{order.payment_method}</span>
+                <span className="font-bold text-gray-700">Settlement:</span>
+                <span className="font-semibold text-gray-600">
+                  {order.fulfillment_type === 'DINE_IN'
+                    ? 'Pay at Table / Counter'
+                    : order.fulfillment_type === 'PICKUP'
+                    ? 'Pay at Counter'
+                    : 'Cash on Delivery'}
+                </span>
                 {order.payment_status === 'COMPLETED' ? (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-100 text-emerald-800">
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     PAID / CONFIRMED
-                  </span>
-                ) : order.payment_status === 'REFUNDED' ? (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-black bg-purple-100 text-purple-800">
-                    REFUNDED
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-black bg-amber-100 text-amber-800">
@@ -388,11 +390,6 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({ orderId, o
                   </span>
                 )}
               </div>
-              {order.upi_utr_number && (
-                <p className="text-[11px] text-gray-500 font-mono mt-0.5">
-                  UTR / Ref: <strong className="text-gray-800">{order.upi_utr_number}</strong> {order.upi_app && `(${order.upi_app})`}
-                </p>
-              )}
             </div>
 
           </div>

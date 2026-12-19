@@ -257,7 +257,7 @@ export const OrderHistoryPage: React.FC<OrderHistoryPageProps> = ({
                       </span>
                       {o.payment_method && (
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gray-100 text-gray-600">
-                          {o.payment_method.replace(/_/g, ' ')}
+                          {o.fulfillment_type === 'DINE_IN' ? 'Pay at Table' : 'Pay at Counter / Cash'}
                         </span>
                       )}
                     </div>

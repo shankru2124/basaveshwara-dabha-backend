@@ -65,7 +65,7 @@ export type OrderStatus =
   | 'CANCELLED'
   | 'REJECTED';
 
-export type PaymentMethod = 'RAZORPAY_UPI' | 'RAZORPAY_CARD' | 'RAZORPAY_NETBANKING' | 'COD' | 'DIRECT_QR';
+export type PaymentMethod = 'COD' | 'PAY_AT_COUNTER';
 export type PaymentStatus = 'PENDING' | 'COMPLETED' | 'FAILED' | 'REFUNDED';
 export type FulfillmentType = 'DELIVERY' | 'PICKUP' | 'DINE_IN';
 
@@ -108,10 +108,6 @@ export interface Order {
   payment_method: PaymentMethod;
   payment_status: PaymentStatus;
   order_status: OrderStatus;
-  razorpay_order_id?: string;
-  razorpay_payment_id?: string;
-  upi_utr_number?: string;
-  upi_app?: string;
   estimated_prep_time_minutes: number;
   rejection_reason?: string;
   status_history: StatusHistoryEntry[];
